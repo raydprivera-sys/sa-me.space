@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE QUIET HALL — Infinite Realism Portal</title>
+<style>
+  :root {
+    --bg-void: #020308;
+    --bg-panel: rgba(9, 13, 26, 0.72);
+    --bg-card: rgba(14, 20, 38, 0.78);
+    --border-subtle: rgba(148, 163, 184, 0.18);
+    --border-glow: rgba(56, 189, 248, 0.45);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-sky: #38bdf8;
+    --accent-violet: #c084fc;
+    --accent-emerald: #4ade80;
+    --accent-crimson: #ef4444;
+    --accent-amber: #fb923c;
+    --accent-gold: #facc15;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: radial-gradient(circle at 50% 0%, #0b142b 0%, #04060d 55%, #020308 100%);
+  }
+
+  /* Ambient Canvas Backdrop */
+  #ambient-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Mouse Spotlight */
+  #cursor-spotlight {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 35%), rgba(56, 189, 248, 0.11), transparent 68%);
+    transition: background 0.06s linear;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  /* Top Navigation */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(14px);
+    position: sticky;
+    top: 14px;
+    z-index: 25;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .brand-pulse {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-sky);
+    box-shadow: 0 0 14px var(--accent-sky), 0 0 28px var(--accent-violet);
+    animation: pulseGlow 2.2s infinite ease-in-out;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.72; }
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.18s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--text-main);
+  }
+
+  .btn-play-sm {
+    background: linear-gradient(135deg, #0284c7, #7c3aed);
+    color: #fff;
+    text-decoration: none;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 6px 22px rgba(56, 189, 248, 0.35);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .btn-play-sm:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px rgba(124, 58, 237, 0.5);
+  }
+
+  /* Hero Section */
+  .hero {
+    padding: 72px 10px 56px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #bae6fd;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 8vw, 84px);
+    font-weight: 950;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    margin-bottom: 18px;
+    background: linear-gradient(120deg, #ffffff 0%, #bae6fd 35%, #7dd3fc 60%, #d8b4fe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 20px 60px rgba(56, 189, 248, 0.25);
+  }
+
+  .hero p {
+    max-width: 720px;
+    margin: 0 auto 30px;
+    font-size: clamp(15px, 2vw, 18px);
+    line-height: 1.65;
+    color: #cbd5e1;
+  }
+
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .btn-launch-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4, #8b5cf6);
+    background-size: 200% 200%;
+    color: #fff;
+    text-decoration: none;
+    padding: 15px 30px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    box-shadow: 0 14px 40px rgba(56, 189, 248, 0.42);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    animation: gradientShift 6s infinite alternate ease-in-out;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+  }
+
+  .btn-launch-main:hover {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: 0 20px 50px rgba(139, 92, 246, 0.55);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    padding: 15px 22px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.2s ease, transform 0.18s ease;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--border-glow);
+    transform: translateY(-2px);
+  }
+
+  .url-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .url-pill a {
+    color: #7dd3fc;
+    text-decoration: none;
+  }
+
+  .url-pill a:hover {
+    text-decoration: underline;
+  }
+
+  /* Sections */
+  section {
+    margin-top: 64px;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .section-head h2 {
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .section-head p {
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 440px;
+  }
+
+  /* Interactive 3D Hall Preview & Level Matrix */
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .sim-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .glass-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 20px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  #hall-preview-canvas {
+    width: 100%;
+    height: 310px;
+    border-radius: 12px;
+    display: block;
+    background: #03050c;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  .sim-controls-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .sim-stat-chip {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #e0f2fe;
+  }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 540px) {
+    .level-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .level-btn {
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .level-btn:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    transform: translateY(-1px);
+  }
+
+  .level-btn.active {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(139, 92, 246, 0.35));
+    border-color: #7dd3fc;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+  }
+
+  .lvl-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    display: block;
+  }
+
+  .lvl-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .key-pill {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(250, 204, 21, 0.16);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: #fef08a;
+    white-space: nowrap;
+  }
+
+  /* Entity Dossier Grid */
+  .entities-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 1080px) {
+    .entities-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .entities-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .entity-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 16px;
+    backdrop-filter: blur(12px);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .entity-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--entity-color, #38bdf8);
+  }
+
+  .entity-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--entity-color);
+    box-shadow: 0 0 14px var(--entity-color);
+    margin-bottom: 12px;
+  }
+
+  .entity-name {
+    font-size: 15px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .entity-dmg {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--entity-color);
+    margin-bottom: 8px;
+  }
+
+  .entity-desc {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+
+  /* Realism Pillars */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 860px) {
+    .pillars-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .pillar-card h3 {
+    font-size: 16px;
+    font-weight: 850;
+    margin-bottom: 8px;
+    color: #f8fafc;
+  }
+
+  .pillar-card p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  footer {
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  footer a {
+    color: #7dd3fc;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="ambient-canvas"></canvas>
+<div id="cursor-spotlight"></div>
+
+<div class="page-wrap">
+  <nav>
+    <div class="brand">
+      <span class="brand-pulse"></span>
+      <span>THE QUIET HALL</span>
+    </div>
+    <div class="nav-links">
+      <a href="#levels">10 Levels &amp; Keys</a>
+      <a href="#entities">Entities</a>
+      <a href="#realism">Infinite Realism</a>
+    </div>
+    <a class="btn-play-sm" href="https://sa-mev51-4c0pzxh91-blockverse2.vercel.app/" target="_blank" rel="noopener noreferrer">
+      Launch Live Build ↗
+    </a>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">Infinite Realism • 10 Escalating Floors • Live Vercel Build</div>
+    <h1>THE QUIET HALL</h1>
+    <p>
+      Step into a hyper-realistic 3D survival corridor where dynamic soft shadows, veined marble &amp; stone surfaces, crackling Chidori lightning, stealth crouch mechanics, and escalating key hunts collide across 10 relentless levels.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-launch-main" href="https://sa-mev51-4c0pzxh91-blockverse2.vercel.app/" target="_blank" rel="noopener noreferrer">
+        Enter The Quiet Hall Now
+      </a>
+      <button id="ambient-sound-btn" class="btn-ghost" type="button">
+        ♪ Hall Ambience: OFF
+      </button>
+    </div>
+    <div class="url-pill">
+      <span>Live Deployment:</span>
+      <a href="https://sa-mev51-4c0pzxh91-blockverse2.vercel.app/" target="_blank" rel="noopener noreferrer">
+        https://sa-mev51-4c0pzxh91-blockverse2.vercel.app/
+      </a>
+    </div>
+  </header>
+
+  <section id="levels">
+    <div class="section-head">
+      <div>
+        <h2>10 Levels — More Keys Every Floor</h2>
+        <p>Click any floor to preview its atmospheric lighting, monster velocity multiplier, and exact key count from 3 up to 12 keys.</p>
+      </div>
+      <div class="sim-stat-chip" id="selected-level-chip">Level 1 • 3 Keys • 0.92x Speed</div>
+    </div>
+
+    <div class="sim-layout">
+      <div class="glass-card">
+        <canvas id="hall-preview-canvas" width="680" height="310"></canvas>
+        <div class="sim-controls-bar">
+          <span id="level-atmosphere-desc" style="font-size: 12.5px; color: #cbd5e1;">
+            <strong>Marble Atrium:</strong> Cool lunar fog, balanced roaming speed, and 3 golden keys hidden through the pillars.
+          </span>
+          <a class="btn-play-sm" href="https://sa-mev51-4c0pzxh91-blockverse2.vercel.app/" target="_blank" rel="noopener noreferrer">
+            Play This Build ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="level-grid" id="level-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="entities">
+    <div class="section-head">
+      <div>
+        <h2>Roaming Entities &amp; Threat Radar</h2>
+        <p>Tracked in real time on your top-left mini-map. Crouch stealth and flashlight discipline decide who spots you first.</p>
+      </div>
+    </div>
+
+    <div class="entities-grid">
+      <article class="entity-card" style="--entity-color: #38bdf8;">
+        <div class="entity-dot"></div>
+        <div class="entity-name">Sasuke</div>
+        <span class="entity-dmg">100% LETHAL • BLUE DOT</span>
+        <p class="entity-desc">Channels a crackling 3D Chidori lightning orb with thunder flashes and high-speed pursuit when line of sight locks on.</p>
+      </article>
+
+      <article class="entity-card" style="--entity-color: #4ade80;">
+        <div class="entity-dot"></div>
+        <div class="entity-name">El Silbón</div>
+        <span class="entity-dmg">20% DAMAGE • GREEN DOT</span>
+        <p class="entity-desc">Stalks the hall with an eerie whistle cue and relentless corridor pressure as level speed scales upward.</p>
+      </article>
+
+      <article class="entity-card" style="--entity-color: #ef4444;">
+        <div class="entity-dot"></div>
+        <div class="entity-name">Krampus</div>
+        <span class="entity-dmg">20% DAMAGE • RED DOT</span>
+        <p class="entity-desc">Horned shadow hunter radiating crimson ember light across stone pillars and tight sightlines.</p>
+      </article>
+
+      <article class="entity-card" style="--entity-color: #c084fc;">
+        <div class="entity-dot"></div>
+        <div class="entity-name">Folklore Myth</div>
+        <span class="entity-dmg">20% DAMAGE • VIOLET DOT</span>
+        <p class="entity-desc">Drifts with an unnatural vertical float across the hall, punishing careless sprinting and bright beams.</p>
+      </article>
+
+      <article class="entity-card" style="--entity-color: #fb923c;">
+        <div class="entity-dot"></div>
+        <div class="entity-name">Coyote Mimic</div>
+        <span class="entity-dmg">20% DAMAGE • ORANGE DOT</span>
+        <p class="entity-desc">Four-legged predator with oscillating chase bursts that close distance rapidly when you break cover.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="realism">
+    <div class="section-head">
+      <div>
+        <h2>Engineered for Infinite Realism</h2>
+        <p>Built around tactile survival tension, responsive lighting, and zero-clutter single-file execution.</p>
+      </div>
+    </div>
+
+    <div class="pillars-grid">
+      <div class="glass-card pillar-card">
+        <h3>PCFSoftShadowMap &amp; Procedural PBR</h3>
+        <p>Veined marble floor tiles, carved stone walls, overhead rafters, floating dust motes, and volumetric flashlight cones cast real-time soft shadows under ACES Filmic tone mapping.</p>
+      </div>
+
+      <div class="glass-card pillar-card">
+        <h3>Stealth, Stamina &amp; Battery Loop</h3>
+        <p>Sprint to outrun danger, crouch to shrink your detection radius and quiet footsteps, and toggle your flashlight off in safe zones to recharge its battery.</p>
+      </div>
+
+      <div class="glass-card pillar-card">
+        <h3>Procedural Web Audio &amp; Radar</h3>
+        <p>Synthesized footsteps, proximity heartbeat pulses, key chimes, whistle warnings, and Chidori arcs pair with a live mini-map showing pillars, keys, exits, and active chasers.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>THE QUIET HALL • Infinite Realism Portal</div>
+    <div>
+      Live App: <a href="https://sa-mev51-4c0pzxh91-blockverse2.vercel.app/" target="_blank" rel="noopener noreferrer">sa-mev51-4c0pzxh91-blockverse2.vercel.app</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const LIVE_URL = "https://sa-mev51-4c0pzxh91-blockverse2.vercel.app/";
+
+const LEVELS_DATA = [
+  { lvl: 1, keys: 3, speed: "0.92x", name: "Marble Atrium", color: "#93c5fd", fog: "#061024", desc: "<strong>Marble Atrium:</strong> Cool lunar fog, balanced roaming speed, and 3 golden keys hidden through the pillars." },
+  { lvl: 2, keys: 4, speed: "0.96x", name: "Cobalt Corridor", color: "#7dd3fc", fog: "#051529", desc: "<strong>Cobalt Corridor:</strong> Deeper blue mist with 4 keys scattered across outer flanks and central columns." },
+  { lvl: 3, keys: 5, speed: "1.00x", name: "Emerald Vault", color: "#6ee7b7", fog: "#041c18", desc: "<strong>Emerald Vault:</strong> Haunted jade illumination at baseline speed with 5 keys required before gate unlock." },
+  { lvl: 4, keys: 6, speed: "1.04x", name: "Amber Catacomb", color: "#fcd34d", fog: "#1f1505", desc: "<strong>Amber Catacomb:</strong> Warm torchlight haze, faster patrols, and 6 keys demanding disciplined route planning." },
+  { lvl: 5, keys: 7, speed: "1.08x", name: "Crimson Gallery", color: "#fca5a5", fog: "#24070d", desc: "<strong>Crimson Gallery:</strong> Blood-tinted shadows, heightened monster pursuit speed, and 7 keys across the hall." },
+  { lvl: 6, keys: 8, speed: "1.12x", name: "Violet Sanctum", color: "#d8b4fe", fog: "#160726", desc: "<strong>Violet Sanctum:</strong> Arcane purple fog, sharper entity awareness, and 8 keys to recover." },
+  { lvl: 7, keys: 9, speed: "1.16x", name: "Obsidian Crypt", color: "#94a3b8", fog: "#080b12", desc: "<strong>Obsidian Crypt:</strong> Crushing slate darkness where battery management and 9 keys test your nerve." },
+  { lvl: 8, keys: 10, speed: "1.20x", name: "Storm Chamber", color: "#38bdf8", fog: "#04162e", desc: "<strong>Storm Chamber:</strong> High-voltage sky tones, rapid chase pacing, and 10 keys before the North Gate opens." },
+  { lvl: 9, keys: 11, speed: "1.24x", name: "Blood Eclipse", color: "#f87171", fog: "#290509", desc: "<strong>Blood Eclipse:</strong> Relentless entity velocity and 11 keys under a crimson eclipse haze." },
+  { lvl: 10, keys: 12, speed: "1.28x", name: "Infinite Abyss", color: "#c084fc", fog: "#120524", desc: "<strong>Infinite Abyss:</strong> Maximum speed escalation, thick void fog, and all 12 keys for ultimate escape." },
+];
+
+// Spotlight tracking
+const spotlightEl = document.getElementById("cursor-spotlight");
+window.addEventListener("pointermove", (e) => {
+  spotlightEl.style.setProperty("--mx", `${e.clientX}px`);
+  spotlightEl.style.setProperty("--my", `${e.clientY}px`);
+});
+
+// Optional Web Audio Ambient Drone
+let ambCtx = null;
+let ambPlaying = false;
+const ambBtn = document.getElementById("ambient-sound-btn");
+ambBtn.addEventListener("click", () => {
+  if (!ambPlaying) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!ambCtx && AudioCtx) ambCtx = new AudioCtx();
+    if (ambCtx) {
+      if (ambCtx.state === "suspended") ambCtx.resume();
+      const now = ambCtx.currentTime;
+      const osc1 = ambCtx.createOscillator();
+      const osc2 = ambCtx.createOscillator();
+      const gain = ambCtx.createGain();
+      osc1.type = "sine";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(55, now);
+      osc2.frequency.setValueAtTime(82.41, now);
+      gain.gain.setValueAtTime(0.035, now);
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(ambCtx.destination);
+      osc1.start(now);
+      osc2.start(now);
+      ambBtn._nodes = [osc1, osc2, gain];
+    }
+    ambPlaying = true;
+    ambBtn.textContent = "♪ Hall Ambience: ON";
+  } else {
+    if (ambBtn._nodes) {
+      ambBtn._nodes[0].stop();
+      ambBtn._nodes[1].stop();
+    }
+    ambPlaying = false;
+    ambBtn.textContent = "♪ Hall Ambience: OFF";
+  }
+});
+
+// Background Infinite Grid & Particles Canvas
+const bgCanvas = document.getElementById("ambient-canvas");
+const bgCtx = bgCanvas.getContext("2d");
+let bgParticles = [];
+
+function resizeBg() {
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+  if (bgParticles.length === 0) {
+    for (let i = 0; i < 65; i++) {
+      bgParticles.push({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: 1 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -0.15 - Math.random() * 0.35,
+        a: 0.15 + Math.random() * 0.45,
+      });
+    }
+  }
+}
+window.addEventListener("resize", resizeBg);
+resizeBg();
+
+// Interactive Level Selector & Hall Visualizer
+let activeLevelIndex = 0;
+const levelGridEl = document.getElementById("level-grid");
+const selectedChipEl = document.getElementById("selected-level-chip");
+const levelDescEl = document.getElementById("level-atmosphere-desc");
+const previewCanvas = document.getElementById("hall-preview-canvas");
+const pCtx = previewCanvas.getContext("2d");
+
+function selectLevel(idx) {
+  activeLevelIndex = idx;
+  const item = LEVELS_DATA[idx];
+  selectedChipEl.textContent = `Level ${item.lvl} • ${item.keys} Keys • ${item.speed} Speed`;
+  levelDescEl.innerHTML = item.desc;
+  document.querySelectorAll(".level-btn").forEach((btn, i) => {
+    btn.classList.toggle("active", i === idx);
+  });
+}
+
+LEVELS_DATA.forEach((item, idx) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `level-btn ${idx === 0 ? "active" : ""}`;
+  btn.innerHTML = `
+    <div>
+      <span class="lvl-title">Level ${item.lvl} — ${item.name}</span>
+      <span class="lvl-sub">Speed ${item.speed}</span>
+    </div>
+    <span class="key-pill">${item.keys} Keys</span>
+  `;
+  btn.addEventListener("click", () => selectLevel(idx));
+  levelGridEl.appendChild(btn);
+});
+
+function renderFrames(timeMs) {
+  const t = timeMs * 0.001;
+
+  // Ambient background
+  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+  for (const p of bgParticles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.y < -10) p.y = bgCanvas.height + 10;
+    if (p.x < -10) p.x = bgCanvas.width + 10;
+    if (p.x > bgCanvas.width + 10) p.x = -10;
+    bgCtx.fillStyle = `rgba(125, 211, 252, ${p.a})`;
+    bgCtx.beginPath();
+    bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    bgCtx.fill();
+  }
+
+  // Hall perspective preview
+  const lvl = LEVELS_DATA[activeLevelIndex];
+  const w = previewCanvas.width;
+  const h = previewCanvas.height;
+  const grad = pCtx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "#03050b");
+  grad.addColorStop(0.5, lvl.fog);
+  grad.addColorStop(1, "#050811");
+  pCtx.fillStyle = grad;
+  pCtx.fillRect(0, 0, w, h);
+
+  const vpX = w * 0.5 + Math.sin(t * 0.6) * 26;
+  const vpY = h * 0.42 + Math.cos(t * 0.45) * 10;
+
+  // Perspective corridor lines
+  pCtx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+  pCtx.lineWidth = 1.2;
+  for (let i = -5; i <= 5; i++) {
+    const bx = w * 0.5 + i * 110;
+    pCtx.beginPath();
+    pCtx.moveTo(vpX + i * 18, vpY);
+    pCtx.lineTo(bx, h);
+    pCtx.stroke();
+
+    pCtx.beginPath();
+    pCtx.moveTo(vpX + i * 18, vpY);
+    pCtx.lineTo(bx, 0);
+    pCtx.stroke();
+  }
+
+  // Glowing North Gate
+  pCtx.save();
+  pCtx.strokeStyle = lvl.color;
+  pCtx.shadowColor = lvl.color;
+  pCtx.shadowBlur = 18;
+  pCtx.lineWidth = 2.5;
+  pCtx.strokeRect(vpX - 24, vpY - 34, 48, 56);
+  pCtx.restore();
+
+  // Floating keys count visualization for selected level
+  for (let k = 0; k < lvl.keys; k++) {
+    const angle = t * 1.4 + (k / lvl.keys) * Math.PI * 2;
+    const kx = vpX + Math.cos(angle) * (95 + (k % 3) * 34);
+    const ky = h * 0.72 + Math.sin(angle * 1.3) * 28;
+    pCtx.save();
+    pCtx.fillStyle = "#facc15";
+    pCtx.shadowColor = "#facc15";
+    pCtx.shadowBlur = 10;
+    pCtx.beginPath();
+    pCtx.arc(kx, ky, 5, 0, Math.PI * 2);
+    pCtx.fill();
+    pCtx.restore();
+  }
+
+  // Chidori arc preview
+  pCtx.save();
+  pCtx.strokeStyle = "#38bdf8";
+  pCtx.shadowColor = "#38bdf8";
+  pCtx.shadowBlur = 14;
+  pCtx.lineWidth = 2;
+  pCtx.beginPath();
+  let lx = w * 0.78;
+  let ly = h * 0.56;
+  pCtx.moveTo(lx, ly);
+  for (let s = 0; s < 6; s++) {
+    lx += (Math.random() - 0.5) * 24;
+    ly += (Math.random() - 0.5) * 24;
+    pCtx.lineTo(lx, ly);
+  }
+  pCtx.stroke();
+  pCtx.restore();
+
+  requestAnimationFrame(renderFrames);
+}
+
+requestAnimationFrame(renderFrames);
+</script>
+</body>
+</html>
