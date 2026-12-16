@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE QUIET HALL — Infinite Realism Portal &amp; Creator Studio</title>
+<style>
+  :root {
+    --bg-void: #020308;
+    --bg-panel: rgba(9, 13, 26, 0.78);
+    --bg-card: rgba(14, 20, 38, 0.82);
+    --border-subtle: rgba(148, 163, 184, 0.18);
+    --border-glow: rgba(56, 189, 248, 0.45);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-sky: #38bdf8;
+    --accent-violet: #c084fc;
+    --accent-emerald: #4ade80;
+    --accent-crimson: #ef4444;
+    --accent-amber: #fb923c;
+    --accent-gold: #facc15;
+    --gh-bg: #0d1117;
+    --gh-panel: #161b22;
+    --gh-border: #30363d;
+    --gh-green: #238636;
+    --gh-green-hover: #2ea043;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: radial-gradient(circle at 50% 0%, #0b142b 0%, #04060d 55%, #020308 100%);
+  }
+
+  /* Ambient Canvas Backdrop */
+  #ambient-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Mouse Spotlight */
+  #cursor-spotlight {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 35%), rgba(56, 189, 248, 0.11), transparent 68%);
+    transition: background 0.06s linear;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 20px 20px 80px;
+  }
+
+  /* Top Navigation */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(14px);
+    position: sticky;
+    top: 14px;
+    z-index: 25;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .brand-pulse {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-sky);
+    box-shadow: 0 0 14px var(--accent-sky), 0 0 28px var(--accent-violet);
+    animation: pulseGlow 2.2s infinite ease-in-out;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.72; }
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.18s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--text-main);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-create-game {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(16, 185, 129, 0.35);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .btn-create-game:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.55);
+  }
+
+  .btn-play-sm {
+    background: linear-gradient(135deg, #0284c7, #7c3aed);
+    color: #fff;
+    text-decoration: none;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 6px 22px rgba(56, 189, 248, 0.35);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    white-space: nowrap;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-play-sm:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px rgba(124, 58, 237, 0.5);
+  }
+
+  /* Main Portal Shell: Featured Center + Community Games Side */
+  .portal-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 24px;
+    margin-top: 28px;
+    align-items: start;
+  }
+
+  @media (max-width: 1080px) {
+    .portal-shell {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .center-main {
+    min-width: 0;
+  }
+
+  /* Featured Hero Centerpiece (The Quiet Hall in the middle) */
+  .hero {
+    padding: 54px 28px 46px;
+    text-align: center;
+    border-radius: 24px;
+    background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), rgba(14, 20, 38, 0.84) 68%);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .featured-ribbon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #bae6fd;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    margin-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 7vw, 76px);
+    font-weight: 950;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    margin-bottom: 16px;
+    background: linear-gradient(120deg, #ffffff 0%, #bae6fd 35%, #7dd3fc 60%, #d8b4fe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 20px 60px rgba(56, 189, 248, 0.25);
+  }
+
+  .hero p {
+    max-width: 680px;
+    margin: 0 auto 28px;
+    font-size: clamp(14.5px, 1.9vw, 17px);
+    line-height: 1.65;
+    color: #cbd5e1;
+  }
+
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .btn-launch-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4, #8b5cf6);
+    background-size: 200% 200%;
+    color: #fff;
+    text-decoration: none;
+    padding: 15px 30px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    box-shadow: 0 14px 40px rgba(56, 189, 248, 0.42);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    animation: gradientShift 6s infinite alternate ease-in-out;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+  }
+
+  .btn-launch-main:hover {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: 0 20px 50px rgba(139, 92, 246, 0.55);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    padding: 15px 20px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.2s ease, transform 0.18s ease;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--border-glow);
+    transform: translateY(-2px);
+  }
+
+  .url-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .url-pill a {
+    color: #7dd3fc;
+    text-decoration: none;
+  }
+
+  .url-pill a:hover {
+    text-decoration: underline;
+  }
+
+  /* Sidebar: Created Games Shelf */
+  .side-shelf {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 18px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    position: sticky;
+    top: 86px;
+  }
+
+  .side-shelf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .side-shelf-header h2 {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+  }
+
+  .shelf-count-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+
+  .shelf-filter-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .shelf-tab {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(15, 23, 42, 0.7);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .shelf-tab.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #fff;
+  }
+
+  .created-games-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 540px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .created-game-item {
+    background: rgba(10, 15, 29, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+    padding: 12px;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+
+  .created-game-item:hover {
+    border-color: rgba(56, 189, 248, 0.5);
+    transform: translateY(-1px);
+  }
+
+  .cg-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .cg-title {
+    font-size: 13.5px;
+    font-weight: 850;
+    color: #f8fafc;
+    word-break: break-word;
+  }
+
+  .vis-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .vis-public {
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+  }
+
+  .vis-private {
+    background: rgba(251, 146, 60, 0.16);
+    color: #fdba74;
+    border: 1px solid rgba(251, 146, 60, 0.4);
+  }
+
+  .cg-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+
+  .cg-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .cg-btn {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.8);
+    color: #e2e8f0;
+    transition: all 0.15s ease;
+  }
+
+  .cg-btn:hover {
+    border-color: #7dd3fc;
+    color: #fff;
+  }
+
+  .cg-btn-play {
+    background: linear-gradient(135deg, #0284c7, #6d28d9);
+    border-color: transparent;
+    color: #fff;
+  }
+
+  /* Sections inside Center Column */
+  section {
+    margin-top: 52px;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .section-head h2 {
+    font-size: clamp(22px, 3.5vw, 32px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .section-head p {
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 440px;
+  }
+
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 820px) {
+    .sim-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .glass-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 18px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  #hall-preview-canvas {
+    width: 100%;
+    height: 290px;
+    border-radius: 12px;
+    display: block;
+    background: #03050c;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  .sim-controls-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .sim-stat-chip {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #e0f2fe;
+  }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+
+  @media (max-width: 540px) {
+    .level-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .level-btn {
+    text-align: left;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .level-btn:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    transform: translateY(-1px);
+  }
+
+  .level-btn.active {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(139, 92, 246, 0.35));
+    border-color: #7dd3fc;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+  }
+
+  .lvl-title {
+    font-size: 12px;
+    font-weight: 800;
+    display: block;
+  }
+
+  .lvl-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .key-pill {
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(250, 204, 21, 0.16);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: #fef08a;
+    white-space: nowrap;
+  }
+
+  .entities-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 1180px) {
+    .entities-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .entities-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .entity-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 15px;
+    backdrop-filter: blur(12px);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .entity-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--entity-color, #38bdf8);
+  }
+
+  .entity-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--entity-color);
+    box-shadow: 0 0 14px var(--entity-color);
+    margin-bottom: 10px;
+  }
+
+  .entity-name {
+    font-size: 14.5px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .entity-dmg {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--entity-color);
+    margin-bottom: 8px;
+  }
+
+  .entity-desc {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 820px) {
+    .pillars-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .pillar-card h3 {
+    font-size: 15.5px;
+    font-weight: 850;
+    margin-bottom: 8px;
+    color: #f8fafc;
+  }
+
+  .pillar-card p {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  footer {
+    margin-top: 68px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  footer a {
+    color: #7dd3fc;
+    text-decoration: none;
+  }
+
+  /* =====================================================================
+     GAME CREATOR STUDIO MODAL (CODE + GITHUB-STYLE SETTINGS & PAGES)
+     ===================================================================== */
+  .studio-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(1, 4, 9, 0.88);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .studio-overlay.open {
+    display: flex;
+  }
+
+  .studio-modal {
+    width: 100%;
+    max-width: 1140px;
+    height: min(88vh, 820px);
+    background: var(--gh-bg);
+    border: 1px solid var(--gh-border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+    color: #c9d1d9;
+  }
+
+  /* GitHub-inspired Repository Header Bar */
+  .gh-repo-header {
+    background: var(--gh-panel);
+    border-bottom: 1px solid var(--gh-border);
+    padding: 14px 20px 0;
+  }
+
+  .gh-repo-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .gh-repo-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .gh-repo-name-input {
+    background: #0d1117;
+    border: 1px solid var(--gh-border);
+    color: #58a6ff;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    outline: none;
+    width: 240px;
+  }
+
+  .gh-repo-name-input:focus {
+    border-color: #58a6ff;
+  }
+
+  .gh-vis-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--gh-border);
+    color: #8b949e;
+  }
+
+  .gh-close-btn {
+    background: #21262d;
+    border: 1px solid var(--gh-border);
+    color: #c9d1d9;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .gh-close-btn:hover {
+    background: #30363d;
+    color: #fff;
+  }
+
+  .gh-tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .gh-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #8b949e;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .gh-tab:hover {
+    color: #c9d1d9;
+  }
+
+  .gh-tab.active {
+    color: #f0f6fc;
+    border-bottom-color: #f78166;
+  }
+
+  /* Studio Body Views */
+  .studio-body {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .studio-view {
+    display: none;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .studio-view.active {
+    display: flex;
+  }
+
+  /* Code Editor + Live Preview Split */
+  .code-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 840px) {
+    .code-split {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+  }
+
+  .editor-pane {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--gh-border);
+    background: #0d1117;
+  }
+
+  .pane-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    background: #161b22;
+    border-bottom: 1px solid var(--gh-border);
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+
+  .template-select {
+    background: #0d1117;
+    color: #c9d1d9;
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .gh-btn {
+    background: #21262d;
+    border: 1px solid var(--gh-border);
+    color: #c9d1d9;
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .gh-btn:hover {
+    background: #30363d;
+    color: #fff;
+  }
+
+  .gh-btn-primary {
+    background: var(--gh-green);
+    border: 1px solid rgba(240, 246, 252, 0.1);
+    color: #fff;
+  }
+
+  .gh-btn-primary:hover {
+    background: var(--gh-green-hover);
+  }
+
+  #game-code-editor {
+    flex: 1;
+    width: 100%;
+    background: #0d1117;
+    color: #e6edf3;
+    border: none;
+    outline: none;
+    padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    resize: none;
+  }
+
+  .preview-pane {
+    display: flex;
+    flex-direction: column;
+    background: #010409;
+  }
+
+  #studio-preview-frame {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: #020308;
+  }
+
+  /* GitHub-Style Settings View */
+  .gh-settings-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 24px;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 26px 22px;
+  }
+
+  @media (max-width: 720px) {
+    .gh-settings-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .gh-settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .gh-snav-btn {
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: #c9d1d9;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gh-snav-btn:hover {
+    background: rgba(177, 186, 196, 0.12);
+  }
+
+  .gh-snav-btn.active {
+    background: rgba(177, 186, 196, 0.16);
+    font-weight: 800;
+    color: #fff;
+    border-left: 3px solid #f78166;
+  }
+
+  .gh-settings-panel {
+    display: none;
+  }
+
+  .gh-settings-panel.active {
+    display: block;
+  }
+
+  .gh-section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f0f6fc;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gh-border);
+    margin-bottom: 16px;
+  }
+
+  .gh-box {
+    border: 1px solid var(--gh-border);
+    border-radius: 8px;
+    background: #161b22;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+
+  .gh-box-danger {
+    border-color: rgba(248, 81, 73, 0.45);
+  }
+
+  .gh-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .gh-row h4 {
+    font-size: 14px;
+    color: #f0f6fc;
+    margin-bottom: 4px;
+  }
+
+  .gh-row p {
+    font-size: 12.5px;
+    color: #8b949e;
+    max-width: 480px;
+    line-height: 1.5;
+  }
+
+  /* Custom Pages Publish Box (Clean & Focused) */
+  .pages-publish-box {
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    background: #161b22;
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .pages-publish-box h3 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #f0f6fc;
+    margin-bottom: 18px;
+  }
+
+  .publish-choice-row {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .btn-yes-publish {
+    background: #238636;
+    border: 1px solid rgba(240, 246, 252, 0.15);
+    color: #fff;
+    padding: 11px 28px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .btn-yes-publish:hover {
+    background: #2ea043;
+    transform: translateY(-1px);
+  }
+
+  .btn-no-publish {
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    padding: 11px 28px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .btn-no-publish:hover {
+    background: #30363d;
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .publish-status-note {
+    font-size: 13px;
+    color: #8b949e;
+  }
+
+  /* User Game Player Modal */
+  .player-modal {
+    width: 100%;
+    max-width: 1060px;
+    height: min(86vh, 780px);
+    background: #090d16;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9);
+  }
+
+  .player-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    background: #111827;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  #user-game-play-frame {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: #020308;
+  }
+</style>
+</head>
+<body>
+<canvas id="ambient-canvas"></canvas>
+<div id="cursor-spotlight"></div>
+
+<div class="page-wrap">
+  <nav>
+    <div class="brand">
+      <span class="brand-pulse"></span>
+      <span>THE QUIET HALL</span>
+    </div>
+    <div class="nav-links">
+      <a href="#featured">Featured Game</a>
+      <a href="#levels">10 Levels &amp; Keys</a>
+      <a href="#entities">Entities</a>
+      <a href="#realism">Infinite Realism</a>
+    </div>
+    <div class="nav-actions">
+      <button id="open-creator-btn" class="btn-create-game" type="button">
+        + Create Game
+      </button>
+      <a class="btn-play-sm" href="https://sa-mev51.vercel.app/" target="_blank" rel="noopener noreferrer">
+        Play Live ↗
+      </a>
+    </div>
+  </nav>
+
+  <!-- Center-Focused Layout with Created Games Sidebar -->
+  <div class="portal-shell">
+    <!-- CENTER: Your Featured Game (The Quiet Hall) -->
+    <main class="center-main" id="featured">
+      <header class="hero">
+        <div class="featured-ribbon">Featured Official Game • Infinite Realism • 10 Floors</div>
+        <h1>THE QUIET HALL</h1>
+        <p>
+          Step into a hyper-realistic 3D survival corridor where dynamic soft shadows, veined marble &amp; stone surfaces, crackling Chidori lightning, stealth crouch mechanics, and escalating key hunts collide across 10 relentless levels.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-launch-main" href="https://sa-mev51.vercel.app/" target="_blank" rel="noopener noreferrer">
+            Enter The Quiet Hall Now
+          </a>
+          <button id="hero-create-btn" class="btn-create-game" style="padding: 15px 22px; font-size: 14px; border-radius: 14px;" type="button">
+            + Create Game
+          </button>
+          <button id="ambient-sound-btn" class="btn-ghost" type="button">
+            ♪ Hall Ambience: OFF
+          </button>
+        </div>
+        <div class="url-pill">
+          <span>Public Link:</span>
+          <a href="https://sa-mev51.vercel.app/" target="_blank" rel="noopener noreferrer">
+            https://sa-mev51.vercel.app/
+          </a>
+        </div>
+      </header>
+
+      <section id="levels">
+        <div class="section-head">
+          <div>
+            <h2>10 Levels — More Keys Every Floor</h2>
+            <p>Click any floor to preview its atmospheric lighting, monster velocity multiplier, and exact key count from 3 up to 12 keys.</p>
+          </div>
+          <div class="sim-stat-chip" id="selected-level-chip">Level 1 • 3 Keys • 0.92x Speed</div>
+        </div>
+
+        <div class="sim-layout">
+          <div class="glass-card">
+            <canvas id="hall-preview-canvas" width="680" height="290"></canvas>
+            <div class="sim-controls-bar">
+              <span id="level-atmosphere-desc" style="font-size: 12.5px; color: #cbd5e1;">
+                <strong>Marble Atrium:</strong> Cool lunar fog, balanced roaming speed, and 3 golden keys hidden through the pillars.
+              </span>
+              <a class="btn-play-sm" href="https://sa-mev51.vercel.app/" target="_blank" rel="noopener noreferrer">
+                Play Live ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="level-grid" id="level-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="entities">
+        <div class="section-head">
+          <div>
+            <h2>Roaming Entities &amp; Threat Radar</h2>
+            <p>Tracked in real time on your top-left mini-map. Crouch stealth and flashlight discipline decide who spots you first.</p>
+          </div>
+        </div>
+
+        <div class="entities-grid">
+          <article class="entity-card" style="--entity-color: #38bdf8;">
+            <div class="entity-dot"></div>
+            <div class="entity-name">Sasuke</div>
+            <span class="entity-dmg">100% LETHAL • BLUE DOT</span>
+            <p class="entity-desc">Channels a crackling 3D Chidori lightning orb with thunder flashes and high-speed pursuit when line of sight locks on.</p>
+          </article>
+
+          <article class="entity-card" style="--entity-color: #4ade80;">
+            <div class="entity-dot"></div>
+            <div class="entity-name">El Silbón</div>
+            <span class="entity-dmg">20% DAMAGE • GREEN DOT</span>
+            <p class="entity-desc">Stalks the hall with an eerie whistle cue and relentless corridor pressure as level speed scales upward.</p>
+          </article>
+
+          <article class="entity-card" style="--entity-color: #ef4444;">
+            <div class="entity-dot"></div>
+            <div class="entity-name">Krampus</div>
+            <span class="entity-dmg">20% DAMAGE • RED DOT</span>
+            <p class="entity-desc">Horned shadow hunter radiating crimson ember light across stone pillars and tight sightlines.</p>
+          </article>
+
+          <article class="entity-card" style="--entity-color: #c084fc;">
+            <div class="entity-dot"></div>
+            <div class="entity-name">Folklore Myth</div>
+            <span class="entity-dmg">20% DAMAGE • VIOLET DOT</span>
+            <p class="entity-desc">Drifts with an unnatural vertical float across the hall, punishing careless sprinting and bright beams.</p>
+          </article>
+
+          <article class="entity-card" style="--entity-color: #fb923c;">
+            <div class="entity-dot"></div>
+            <div class="entity-name">Coyote Mimic</div>
+            <span class="entity-dmg">20% DAMAGE • ORANGE DOT</span>
+            <p class="entity-desc">Four-legged predator with oscillating chase bursts that close distance rapidly when you break cover.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="realism">
+        <div class="section-head">
+          <div>
+            <h2>Engineered for Infinite Realism</h2>
+            <p>Built around tactile survival tension, responsive lighting, and zero-clutter single-file execution.</p>
+          </div>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="glass-card pillar-card">
+            <h3>PCFSoftShadowMap &amp; Procedural PBR</h3>
+            <p>Veined marble floor tiles, carved stone walls, overhead rafters, floating dust motes, and volumetric flashlight cones cast real-time soft shadows under ACES Filmic tone mapping.</p>
+          </div>
+
+          <div class="glass-card pillar-card">
+            <h3>Stealth, Stamina &amp; Battery Loop</h3>
+            <p>Sprint to outrun danger, crouch to shrink your detection radius and quiet footsteps, and toggle your flashlight off in safe zones to recharge its battery.</p>
+          </div>
+
+          <div class="glass-card pillar-card">
+            <h3>Procedural Web Audio &amp; Radar</h3>
+            <p>Synthesized footsteps, proximity heartbeat pulses, key chimes, whistle warnings, and Chidori arcs pair with a live mini-map showing pillars, keys, exits, and active chasers.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SIDEBAR: Community & Private Created Games -->
+    <aside class="side-shelf" aria-label="Created Games">
+      <div class="side-shelf-header">
+        <h2>Created Games</h2>
+        <span class="shelf-count-badge" id="shelf-count-badge">0 Games</span>
+      </div>
+
+      <div class="shelf-filter-tabs">
+        <button type="button" class="shelf-tab active" data-filter="all">All</button>
+        <button type="button" class="shelf-tab" data-filter="public">Public</button>
+        <button type="button" class="shelf-tab" data-filter="private">Private</button>
+      </div>
+
+      <div class="created-games-list" id="created-games-list"></div>
+
+      <button type="button" id="sidebar-create-btn" class="btn-create-game" style="width: 100%; margin-top: 14px; padding: 11px;">
+        + Create New Game
+      </button>
+    </aside>
+  </div>
+
+  <footer>
+    <div>THE QUIET HALL • Featured Centerpiece &amp; Game Creator Portal</div>
+    <div>
+      Play Live: <a href="https://sa-mev51.vercel.app/" target="_blank" rel="noopener noreferrer">https://sa-mev51.vercel.app/</a>
+    </div>
+  </footer>
+</div>
+
+<!-- =========================================================================
+     CREATE GAME STUDIO MODAL (CODE EDITOR + GITHUB-STYLE SETTINGS & PAGES)
+     ========================================================================= -->
+<div class="studio-overlay" id="studio-overlay">
+  <div class="studio-modal">
+    <!-- Repository-Style Top Header -->
+    <div class="gh-repo-header">
+      <div class="gh-repo-top">
+        <div class="gh-repo-title-wrap">
+          <span style="color: #8b949e; font-size: 14px; font-weight: 700;">creator /</span>
+          <input type="text" id="studio-game-title" class="gh-repo-name-input" value="shadow-corridor-escape" placeholder="my-game-name" />
+          <span class="gh-vis-pill" id="studio-header-vis">Public</span>
+        </div>
+        <button type="button" class="gh-close-btn" id="close-studio-btn">✕ Close Studio</button>
+      </div>
+
+      <div class="gh-tabs">
+        <button type="button" class="gh-tab active" data-studio-tab="code">
+          <span>&lt;/&gt; Code</span>
+        </button>
+        <button type="button" class="gh-tab" data-studio-tab="settings">
+          <span>⚙ Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Studio Body -->
+    <div class="studio-body">
+      <!-- TAB 1: CODE & LIVE TEST -->
+      <div class="studio-view active" id="view-code">
+        <div class="code-split">
+          <div class="editor-pane">
+            <div class="pane-toolbar">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="color:#8b949e; font-weight:700;">index.html</span>
+                <select id="starter-template-select" class="template-select">
+                  <option value="orb">Starter: Shadow Orb Collector</option>
+                  <option value="runner">Starter: Hallway Dodge Runner</option>
+                  <option value="blank">Starter: Blank HTML Canvas</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" id="run-code-btn" class="gh-btn gh-btn-primary">▶ Run Code</button>
+                <button type="button" id="go-settings-btn" class="gh-btn">Next: Settings ⚙</button>
+              </div>
+            </div>
+            <textarea id="game-code-editor" spellcheck="false"></textarea>
+          </div>
+
+          <div class="preview-pane">
+            <div class="pane-toolbar">
+              <span style="color:#8b949e; font-weight:700;">Live Sandbox Preview</span>
+              <span style="font-size:11px; color:#58a6ff;">Click inside preview to play</span>
+            </div>
+            <iframe id="studio-preview-frame" sandbox="allow-scripts"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GITHUB-STYLE SETTINGS (General + Pages) -->
+      <div class="studio-view" id="view-settings">
+        <div class="gh-settings-layout">
+          <div class="gh-settings-nav">
+            <button type="button" class="gh-snav-btn active" data-settings-sub="general">
+              <span>General</span>
+            </button>
+            <button type="button" class="gh-snav-btn" data-settings-sub="pages">
+              <span>Pages</span>
+            </button>
+          </div>
+
+          <div style="min-width: 0;">
+            <!-- Sub-panel: General (Game Name & Private/Public Visibility) -->
+            <div class="gh-settings-panel active" id="spanel-general">
+              <h3 class="gh-section-title">General</h3>
+
+              <div class="gh-box">
+                <div class="gh-row">
+                  <div>
+                    <h4>Game repository name</h4>
+                    <p>Rename your custom game project shown in the Created Games sidebar.</p>
+                  </div>
+                  <div style="display:flex; gap:8px;">
+                    <input type="text" id="settings-name-input" class="gh-repo-name-input" style="color:#f0f6fc;" value="shadow-corridor-escape" />
+                    <button type="button" id="settings-rename-btn" class="gh-btn">Rename</button>
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="gh-section-title" style="margin-top:24px; color:#f85149;">Danger Zone</h3>
+              <div class="gh-box gh-box-danger">
+                <div class="gh-row">
+                  <div>
+                    <h4>Change game visibility</h4>
+                    <p id="visibility-desc-text">
+                      This game is currently <strong>Public</strong>. Anyone visiting the website can see and play it in the Created Games sidebar. Set to <strong>Private</strong> so only you can view it.
+                    </p>
+                  </div>
+                  <button type="button" id="toggle-visibility-btn" class="gh-btn" style="color:#f85149; border-color:rgba(248,81,73,0.45);">
+                    Set to Private
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-panel: Pages (Clean Publish Question with Yes / No buttons) -->
+            <div class="gh-settings-panel" id="spanel-pages">
+              <h3 class="gh-section-title">Pages</h3>
+              <div class="pages-publish-box">
+                <h3>Do you want to publish?</h3>
+                <div class="publish-choice-row">
+                  <button type="button" id="publish-yes-btn" class="btn-yes-publish">Yes</button>
+                  <button type="button" id="publish-no-btn" class="btn-no-publish">No</button>
+                </div>
+                <div class="publish-status-note" id="publish-status-note">
+                  Choose <strong>Yes</strong> to publish your game to the Created Games sidebar, or <strong>No</strong> to keep it unpublished.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     PLAY CREATED USER GAME MODAL
+     ========================================================================= -->
+<div class="studio-overlay" id="player-overlay">
+  <div class="player-modal">
+    <div class="player-modal-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <strong id="player-modal-title" style="font-size:15px; color:#f8fafc;">Custom Game</strong>
+        <span id="player-modal-badge" class="vis-badge vis-public">Public</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="player-edit-btn" class="gh-btn">Edit Code</button>
+        <button type="button" id="close-player-btn" class="gh-close-btn">✕ Close</button>
+      </div>
+    </div>
+    <iframe id="user-game-play-frame" sandbox="allow-scripts"></iframe>
+  </div>
+</div>
+
+<script>
+const LEVELS_DATA = [
+  { lvl: 1, keys: 3, speed: "0.92x", name: "Marble Atrium", color: "#93c5fd", fog: "#061024", desc: "<strong>Marble Atrium:</strong> Cool lunar fog, balanced roaming speed, and 3 golden keys hidden through the pillars." },
+  { lvl: 2, keys: 4, speed: "0.96x", name: "Cobalt Corridor", color: "#7dd3fc", fog: "#051529", desc: "<strong>Cobalt Corridor:</strong> Deeper blue mist with 4 keys scattered across outer flanks and central columns." },
+  { lvl: 3, keys: 5, speed: "1.00x", name: "Emerald Vault", color: "#6ee7b7", fog: "#041c18", desc: "<strong>Emerald Vault:</strong> Haunted jade illumination at baseline speed with 5 keys required before gate unlock." },
+  { lvl: 4, keys: 6, speed: "1.04x", name: "Amber Catacomb", color: "#fcd34d", fog: "#1f1505", desc: "<strong>Amber Catacomb:</strong> Warm torchlight haze, faster patrols, and 6 keys demanding disciplined route planning." },
+  { lvl: 5, keys: 7, speed: "1.08x", name: "Crimson Gallery", color: "#fca5a5", fog: "#24070d", desc: "<strong>Crimson Gallery:</strong> Blood-tinted shadows, heightened monster pursuit speed, and 7 keys across the hall." },
+  { lvl: 6, keys: 8, speed: "1.12x", name: "Violet Sanctum", color: "#d8b4fe", fog: "#160726", desc: "<strong>Violet Sanctum:</strong> Arcane purple fog, sharper entity awareness, and 8 keys to recover." },
+  { lvl: 7, keys: 9, speed: "1.16x", name: "Obsidian Crypt", color: "#94a3b8", fog: "#080b12", desc: "<strong>Obsidian Crypt:</strong> Crushing slate darkness where battery management and 9 keys test your nerve." },
+  { lvl: 8, keys: 10, speed: "1.20x", name: "Storm Chamber", color: "#38bdf8", fog: "#04162e", desc: "<strong>Storm Chamber:</strong> High-voltage sky tones, rapid chase pacing, and 10 keys before the North Gate opens." },
+  { lvl: 9, keys: 11, speed: "1.24x", name: "Blood Eclipse", color: "#f87171", fog: "#290509", desc: "<strong>Blood Eclipse:</strong> Relentless entity velocity and 11 keys under a crimson eclipse haze." },
+  { lvl: 10, keys: 12, speed: "1.28x", name: "Infinite Abyss", color: "#c084fc", fog: "#120524", desc: "<strong>Infinite Abyss:</strong> Maximum speed escalation, thick void fog, and all 12 keys for ultimate escape." },
+];
+
+const STARTER_TEMPLATES = {
+  orb: `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 0; overflow: hidden; background: #040711; color: #f8fafc; font-family: sans-serif; }
+  #hud { position: fixed; top: 12px; left: 12px; font-weight: 800; font-size: 14px; background: rgba(15,23,42,0.75); padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.4); }
+</style>
+</head>
+<body>
+<div id="hud">Keys Collected: <span id="score">0</span> | Move Mouse / Touch</div>
+<canvas id="c"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+let w = c.width = innerWidth, h = c.height = innerHeight;
+onresize = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+let px = w/2, py = h/2, score = 0;
+let key = { x: Math.random()*(w-60)+30, y: Math.random()*(h-60)+30 };
+let hunter = { x: 40, y: 40 };
+onpointermove = e => { px = e.clientX; py = e.clientY; };
+function loop() {
+  ctx.fillStyle = 'rgba(4,7,17,0.28)';
+  ctx.fillRect(0,0,w,h);
+  // Key
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath(); ctx.arc(key.x, key.y, 9, 0, Math.PI*2); ctx.fill();
+  // Hunter
+  hunter.x += (px - hunter.x) * 0.025;
+  hunter.y += (py - hunter.y) * 0.025;
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.arc(hunter.x, hunter.y, 14, 0, Math.PI*2); ctx.fill();
+  // Player
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI*2); ctx.fill();
+  if (Math.hypot(px - key.x, py - key.y) < 22) {
+    score++;
+    document.getElementById('score').textContent = score;
+    key = { x: Math.random()*(w-60)+30, y: Math.random()*(h-60)+30 };
+  }
+  if (Math.hypot(px - hunter.x, py - hunter.y) < 22) {
+    score = 0;
+    document.getElementById('score').textContent = score;
+    hunter = { x: 30, y: 30 };
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+<\/script>
+</body>
+</html>`,
+  runner: `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 0; overflow: hidden; background: #060913; color: #fff; font-family: sans-serif; }
+  #info { position: fixed; top: 12px; left: 12px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="info">Click / Tap to Jump • Dodge Red Blocks</div>
+<canvas id="g"></canvas>
+<script>
+const c = document.getElementById('g'), ctx = c.getContext('2d');
+c.width = innerWidth; c.height = innerHeight;
+let y = c.height - 80, vy = 0, obsX = c.width, score = 0;
+onpointerdown = () => { if (y >= c.height - 81) vy = -14; };
+function tick() {
+  ctx.fillStyle = '#060913'; ctx.fillRect(0,0,c.width,c.height);
+  vy += 0.7; y = Math.min(c.height - 80, y + vy);
+  obsX -= 7; if (obsX < -30) { obsX = c.width + 40; score++; }
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, c.height - 50, c.width, 50);
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(70, y, 30, 30);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(obsX, c.height - 85, 28, 35);
+  ctx.fillStyle = '#facc15'; ctx.fillText('Score: ' + score, 14, 42);
+  if (obsX < 100 && obsX + 28 > 70 && y + 30 > c.height - 85) { score = 0; obsX = c.width; }
+  requestAnimationFrame(tick);
+}
+tick();
+<\/script>
+</body>
+</html>`,
+  blank: `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 0; display: grid; place-items: center; height: 100vh; background: #050814; color: #7dd3fc; font-family: system-ui, sans-serif; }
+</style>
+</head>
+<body>
+  <h1>Build Your Custom Game Here!</h1>
+</body>
+</html>`
+};
+
+// =========================================================================
+// CREATED GAMES STORAGE & SIDEBAR RENDERING
+// =========================================================================
+const STORAGE_KEY = "quiet_hall_created_games_v1";
+let createdGames = [];
+let currentShelfFilter = "all";
+let editingGameId = null;
+let draftVisibility = "public"; // "public" | "private"
+let activePlayingGameId = null;
+
+function loadCreatedGames() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      createdGames = JSON.parse(raw);
+    } else {
+      createdGames = [
+        {
+          id: "sample-orb-1",
+          title: "shadow-orb-hunt",
+          visibility: "public",
+          code: STARTER_TEMPLATES.orb,
+          updatedAt: "Published today"
+        }
+      ];
+      saveCreatedGames();
+    }
+  } catch (e) {
+    createdGames = [];
+  }
+}
+
+function saveCreatedGames() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(createdGames));
+  } catch (e) {}
+}
+
+function renderCreatedGamesShelf() {
+  const listEl = document.getElementById("created-games-list");
+  const badgeEl = document.getElementById("shelf-count-badge");
+  const filtered = createdGames.filter((g) => {
+    if (currentShelfFilter === "public") return g.visibility === "public";
+    if (currentShelfFilter === "private") return g.visibility === "private";
+    return true;
+  });
+
+  badgeEl.textContent = `${createdGames.length} ${createdGames.length === 1 ? "Game" : "Games"}`;
+  listEl.innerHTML = "";
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center; padding:22px 10px; border:1px dashed rgba(148,163,184,0.25); border-radius:12px;">
+      No ${currentShelfFilter === "all" ? "" : currentShelfFilter + " "}games yet. Click <strong>+ Create Game</strong> to code &amp; publish one!
+    </div>`;
+    return;
+  }
+
+  filtered.forEach((game) => {
+    const card = document.createElement("div");
+    card.className = "created-game-item";
+    const isPrivate = game.visibility === "private";
+    card.innerHTML = `
+      <div class="cg-top">
+        <div class="cg-title">${escapeHtml(game.title)}</div>
+        <span class="vis-badge ${isPrivate ? "vis-private" : "vis-public"}">
+          ${isPrivate ? "Private" : "Public"}
+        </span>
+      </div>
+      <div class="cg-meta">${escapeHtml(game.updatedAt || "Published")}</div>
+      <div class="cg-actions">
+        <button type="button" class="cg-btn cg-btn-play" data-action="play">▶ Play</button>
+        <button type="button" class="cg-btn" data-action="edit">Code / Settings</button>
+      </div>
+    `;
+    card.querySelector('[data-action="play"]').addEventListener("click", () => openUserGamePlayer(game.id));
+    card.querySelector('[data-action="edit"]').addEventListener("click", () => openCreatorStudio(game.id));
+    listEl.appendChild(card);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Filter tabs in sidebar
+document.querySelectorAll(".shelf-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    currentShelfFilter = tab.dataset.filter;
+    document.querySelectorAll(".shelf-tab").forEach((t) => t.classList.toggle("active", t === tab));
+    renderCreatedGamesShelf();
+  });
+});
+
+// =========================================================================
+// STUDIO MODAL CONTROLS (CODE -> SETTINGS -> PAGES -> YES / NO)
+// =========================================================================
+const studioOverlay = document.getElementById("studio-overlay");
+const studioTitleInput = document.getElementById("studio-game-title");
+const settingsNameInput = document.getElementById("settings-name-input");
+const studioHeaderVis = document.getElementById("studio-header-vis");
+const codeEditorEl = document.getElementById("game-code-editor");
+const previewFrameEl = document.getElementById("studio-preview-frame");
+const visDescEl = document.getElementById("visibility-desc-text");
+const toggleVisBtn = document.getElementById("toggle-visibility-btn");
+const publishStatusNote = document.getElementById("publish-status-note");
+
+function syncVisibilityUI() {
+  const isPriv = draftVisibility === "private";
+  studioHeaderVis.textContent = isPriv ? "Private" : "Public";
+  studioHeaderVis.style.color = isPriv ? "#fdba74" : "#86efac";
+  studioHeaderVis.style.borderColor = isPriv ? "rgba(251,146,60,0.45)" : "rgba(34,197,94,0.45)";
+  visDescEl.innerHTML = isPriv
+    ? `This game is currently <strong>Private</strong>. Only you can access it in your Private games list.`
+    : `This game is currently <strong>Public</strong>. Anyone visiting the website can see and play it in the Created Games sidebar.`;
+  toggleVisBtn.textContent = isPriv ? "Set to Public" : "Set to Private";
+}
+
+function setStudioMainTab(tabName) {
+  document.querySelectorAll(".gh-tab").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.studioTab === tabName);
+  });
+  document.getElementById("view-code").classList.toggle("active", tabName === "code");
+  document.getElementById("view-settings").classList.toggle("active", tabName === "settings");
+}
+
+function setSettingsSubPanel(subName) {
+  document.querySelectorAll(".gh-snav-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.settingsSub === subName);
+  });
+  document.getElementById("spanel-general").classList.toggle("active", subName === "general");
+  document.getElementById("spanel-pages").classList.toggle("active", subName === "pages");
+}
+
+function openCreatorStudio(gameId = null) {
+  editingGameId = gameId;
+  if (gameId) {
+    const existing = createdGames.find((g) => g.id === gameId);
+    if (existing) {
+      studioTitleInput.value = existing.title;
+      settingsNameInput.value = existing.title;
+      draftVisibility = existing.visibility;
+      codeEditorEl.value = existing.code;
+    }
+  } else {
+    const defaultName = `quiet-hall-mod-${createdGames.length + 1}`;
+    studioTitleInput.value = defaultName;
+    settingsNameInput.value = defaultName;
+    draftVisibility = "public";
+    codeEditorEl.value = STARTER_TEMPLATES.orb;
+  }
+  syncVisibilityUI();
+  publishStatusNote.innerHTML = `Choose <strong>Yes</strong> to publish your game to the Created Games sidebar, or <strong>No</strong> to keep it unpublished.`;
+  setStudioMainTab("code");
+  setSettingsSubPanel("general");
+  previewFrameEl.srcdoc = codeEditorEl.value;
+  studioOverlay.classList.add("open");
+}
+
+function closeCreatorStudio() {
+  studioOverlay.classList.remove("open");
+}
+
+document.getElementById("open-creator-btn").addEventListener("click", () => openCreatorStudio(null));
+document.getElementById("hero-create-btn").addEventListener("click", () => openCreatorStudio(null));
+document.getElementById("sidebar-create-btn").addEventListener("click", () => openCreatorStudio(null));
+document.getElementById("close-studio-btn").addEventListener("click", closeCreatorStudio);
+
+document.querySelectorAll(".gh-tab").forEach((tab) => {
+  tab.addEventListener("click", () => setStudioMainTab(tab.dataset.studioTab));
+});
+
+document.querySelectorAll(".gh-snav-btn").forEach((btn) => {
+  btn.addEventListener("click", () => setSettingsSubPanel(btn.dataset.settingsSub));
+});
+
+document.getElementById("go-settings-btn").addEventListener("click", () => {
+  settingsNameInput.value = studioTitleInput.value;
+  setStudioMainTab("settings");
+});
+
+document.getElementById("run-code-btn").addEventListener("click", () => {
+  previewFrameEl.srcdoc = codeEditorEl.value;
+});
+
+document.getElementById("starter-template-select").addEventListener("change", (e) => {
+  const tpl = STARTER_TEMPLATES[e.target.value];
+  if (tpl) {
+    codeEditorEl.value = tpl;
+    previewFrameEl.srcdoc = tpl;
+  }
+});
+
+studioTitleInput.addEventListener("input", () => {
+  settingsNameInput.value = studioTitleInput.value;
+});
+
+document.getElementById("settings-rename-btn").addEventListener("click", () => {
+  const clean = settingsNameInput.value.trim() || "untitled-game";
+  studioTitleInput.value = clean;
+  settingsNameInput.value = clean;
+});
+
+toggleVisBtn.addEventListener("click", () => {
+  draftVisibility = draftVisibility === "public" ? "private" : "public";
+  syncVisibilityUI();
+});
+
+// PAGES: "Do you want to publish?" -> Yes / No
+document.getElementById("publish-yes-btn").addEventListener("click", () => {
+  const cleanTitle = (studioTitleInput.value || settingsNameInput.value || "untitled-game").trim();
+  const codeText = codeEditorEl.value;
+  const nowLabel = draftVisibility === "private" ? "Private • Published" : "Public • Published";
+
+  if (editingGameId) {
+    const idx = createdGames.findIndex((g) => g.id === editingGameId);
+    if (idx !== -1) {
+      createdGames[idx] = {
+        ...createdGames[idx],
+        title: cleanTitle,
+        visibility: draftVisibility,
+        code: codeText,
+        updatedAt: nowLabel
+      };
+    }
+  } else {
+    const newId = "game-" + Date.now();
+    editingGameId = newId;
+    createdGames.unshift({
+      id: newId,
+      title: cleanTitle,
+      visibility: draftVisibility,
+      code: codeText,
+      updatedAt: nowLabel
+    });
+  }
+
+  saveCreatedGames();
+  renderCreatedGamesShelf();
+  publishStatusNote.innerHTML = `<span style="color:#4ade80; font-weight:700;">Published! "${escapeHtml(cleanTitle)}" (${draftVisibility}) is now live in the Created Games sidebar.</span>`;
+});
+
+document.getElementById("publish-no-btn").addEventListener("click", () => {
+  publishStatusNote.innerHTML = `<span style="color:#fbbf24; font-weight:700;">Not published. Your game was not added to the Created Games sidebar.</span>`;
+});
+
+// =========================================================================
+// PLAY USER-CREATED GAME MODAL
+// =========================================================================
+const playerOverlay = document.getElementById("player-overlay");
+const playerModalTitle = document.getElementById("player-modal-title");
+const playerModalBadge = document.getElementById("player-modal-badge");
+const playerFrame = document.getElementById("user-game-play-frame");
+
+function openUserGamePlayer(gameId) {
+  const game = createdGames.find((g) => g.id === gameId);
+  if (!game) return;
+  activePlayingGameId = game.id;
+  playerModalTitle.textContent = game.title;
+  const isPriv = game.visibility === "private";
+  playerModalBadge.textContent = isPriv ? "Private" : "Public";
+  playerModalBadge.className = `vis-badge ${isPriv ? "vis-private" : "vis-public"}`;
+  playerFrame.srcdoc = game.code;
+  playerOverlay.classList.add("open");
+}
+
+document.getElementById("close-player-btn").addEventListener("click", () => {
+  playerOverlay.classList.remove("open");
+  playerFrame.srcdoc = "";
+});
+
+document.getElementById("player-edit-btn").addEventListener("click", () => {
+  playerOverlay.classList.remove("open");
+  playerFrame.srcdoc = "";
+  if (activePlayingGameId) openCreatorStudio(activePlayingGameId);
+});
+
+// =========================================================================
+// ORIGINAL AMBIENT EFFECTS, SPOTLIGHT & 10-LEVEL VISUALIZER
+// =========================================================================
+const spotlightEl = document.getElementById("cursor-spotlight");
+window.addEventListener("pointermove", (e) => {
+  spotlightEl.style.setProperty("--mx", `${e.clientX}px`);
+  spotlightEl.style.setProperty("--my", `${e.clientY}px`);
+});
+
+let ambCtx = null;
+let ambPlaying = false;
+const ambBtn = document.getElementById("ambient-sound-btn");
+ambBtn.addEventListener("click", () => {
+  if (!ambPlaying) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!ambCtx && AudioCtx) ambCtx = new AudioCtx();
+    if (ambCtx) {
+      if (ambCtx.state === "suspended") ambCtx.resume();
+      const now = ambCtx.currentTime;
+      const osc1 = ambCtx.createOscillator();
+      const osc2 = ambCtx.createOscillator();
+      const gain = ambCtx.createGain();
+      osc1.type = "sine";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(55, now);
+      osc2.frequency.setValueAtTime(82.41, now);
+      gain.gain.setValueAtTime(0.035, now);
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(ambCtx.destination);
+      osc1.start(now);
+      osc2.start(now);
+      ambBtn._nodes = [osc1, osc2, gain];
+    }
+    ambPlaying = true;
+    ambBtn.textContent = "♪ Hall Ambience: ON";
+  } else {
+    if (ambBtn._nodes) {
+      ambBtn._nodes[0].stop();
+      ambBtn._nodes[1].stop();
+    }
+    ambPlaying = false;
+    ambBtn.textContent = "♪ Hall Ambience: OFF";
+  }
+});
+
+const bgCanvas = document.getElementById("ambient-canvas");
+const bgCtx = bgCanvas.getContext("2d");
+let bgParticles = [];
+
+function resizeBg() {
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+  if (bgParticles.length === 0) {
+    for (let i = 0; i < 65; i++) {
+      bgParticles.push({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: 1 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -0.15 - Math.random() * 0.35,
+        a: 0.15 + Math.random() * 0.45,
+      });
+    }
+  }
+}
+window.addEventListener("resize", resizeBg);
+resizeBg();
+
+let activeLevelIndex = 0;
+const levelGridEl = document.getElementById("level-grid");
+const selectedChipEl = document.getElementById("selected-level-chip");
+const levelDescEl = document.getElementById("level-atmosphere-desc");
+const previewCanvas = document.getElementById("hall-preview-canvas");
+const pCtx = previewCanvas.getContext("2d");
+
+function selectLevel(idx) {
+  activeLevelIndex = idx;
+  const item = LEVELS_DATA[idx];
+  selectedChipEl.textContent = `Level ${item.lvl} • ${item.keys} Keys • ${item.speed} Speed`;
+  levelDescEl.innerHTML = item.desc;
+  document.querySelectorAll(".level-btn").forEach((btn, i) => {
+    btn.classList.toggle("active", i === idx);
+  });
+}
+
+LEVELS_DATA.forEach((item, idx) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `level-btn ${idx === 0 ? "active" : ""}`;
+  btn.innerHTML = `
+    <div>
+      <span class="lvl-title">Level ${item.lvl} — ${item.name}</span>
+      <span class="lvl-sub">Speed ${item.speed}</span>
+    </div>
+    <span class="key-pill">${item.keys} Keys</span>
+  `;
+  btn.addEventListener("click", () => selectLevel(idx));
+  levelGridEl.appendChild(btn);
+});
+
+function renderFrames(timeMs) {
+  const t = timeMs * 0.001;
+
+  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+  for (const p of bgParticles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.y < -10) p.y = bgCanvas.height + 10;
+    if (p.x < -10) p.x = bgCanvas.width + 10;
+    if (p.x > bgCanvas.width + 10) p.x = -10;
+    bgCtx.fillStyle = `rgba(125, 211, 252, ${p.a})`;
+    bgCtx.beginPath();
+    bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    bgCtx.fill();
+  }
+
+  const lvl = LEVELS_DATA[activeLevelIndex];
+  const w = previewCanvas.width;
+  const h = previewCanvas.height;
+  const grad = pCtx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "#03050b");
+  grad.addColorStop(0.5, lvl.fog);
+  grad.addColorStop(1, "#050811");
+  pCtx.fillStyle = grad;
+  pCtx.fillRect(0, 0, w, h);
+
+  const vpX = w * 0.5 + Math.sin(t * 0.6) * 26;
+  const vpY = h * 0.42 + Math.cos(t * 0.45) * 10;
+
+  pCtx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+  pCtx.lineWidth = 1.2;
+  for (let i = -5; i <= 5; i++) {
+    const bx = w * 0.5 + i * 110;
+    pCtx.beginPath();
+    pCtx.moveTo(vpX + i * 18, vpY);
+    pCtx.lineTo(bx, h);
+    pCtx.stroke();
+
+    pCtx.beginPath();
+    pCtx.moveTo(vpX + i * 18, vpY);
+    pCtx.lineTo(bx, 0);
+    pCtx.stroke();
+  }
+
+  pCtx.save();
+  pCtx.strokeStyle = lvl.color;
+  pCtx.shadowColor = lvl.color;
+  pCtx.shadowBlur = 18;
+  pCtx.lineWidth = 2.5;
+  pCtx.strokeRect(vpX - 24, vpY - 34, 48, 56);
+  pCtx.restore();
+
+  for (let k = 0; k < lvl.keys; k++) {
+    const angle = t * 1.4 + (k / lvl.keys) * Math.PI * 2;
+    const kx = vpX + Math.cos(angle) * (95 + (k % 3) * 34);
+    const ky = h * 0.72 + Math.sin(angle * 1.3) * 28;
+    pCtx.save();
+    pCtx.fillStyle = "#facc15";
+    pCtx.shadowColor = "#facc15";
+    pCtx.shadowBlur = 10;
+    pCtx.beginPath();
+    pCtx.arc(kx, ky, 5, 0, Math.PI * 2);
+    pCtx.fill();
+    pCtx.restore();
+  }
+
+  pCtx.save();
+  pCtx.strokeStyle = "#38bdf8";
+  pCtx.shadowColor = "#38bdf8";
+  pCtx.shadowBlur = 14;
+  pCtx.lineWidth = 2;
+  pCtx.beginPath();
+  let lx = w * 0.78;
+  let ly = h * 0.56;
+  pCtx.moveTo(lx, ly);
+  for (let s = 0; s < 6; s++) {
+    lx += (Math.random() - 0.5) * 24;
+    ly += (Math.random() - 0.5) * 24;
+    pCtx.lineTo(lx, ly);
+  }
+  pCtx.stroke();
+  pCtx.restore();
+
+  requestAnimationFrame(renderFrames);
+}
+
+loadCreatedGames();
+renderCreatedGamesShelf();
+requestAnimationFrame(renderFrames);
+</script>
+</body>
+</html>
